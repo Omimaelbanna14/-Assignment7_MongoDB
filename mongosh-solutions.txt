@@ -1,0 +1,258 @@
+Q1)
+
+use libraryDB
+
+db.createCollection("books", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title"],
+      properties: {
+        title: {
+          bsonType: "string",
+          minLength: 1
+        }
+      }
+    }
+  }
+})
+
+show collections
+
+-----------------------------------------------------------------
+Q2)
+
+use libraryDB
+
+db.authors.insertOne({
+  name: "Ahmed Ali",
+  nationality: "Egyptian"
+})
+
+show collections
+
+---------------------------------------------------------------
+Q3)
+
+use libraryDB
+
+db.createCollection("logs", {
+  capped: true,
+  size: 1024 * 1024
+})
+
+show collections
+
+---------------------------------------------------------------
+Q4)
+
+use libraryDB
+
+db.books.createIndex({ title: 1 })
+
+show collections
+
+--------------------------------------------------------------
+Q5)
+
+use libraryDB
+
+db.books.insertOne({
+  title: "Book1",
+  author: "Ali",
+  year: 1937,
+  genres: ["Fantasy", "Adventure"]
+})
+
+-----------------------------------------------------------
+Q6)
+
+use libraryDB
+
+db.books.insertMany([
+  {
+    title: "Future",
+    author: "George Orwell",
+    year: 2020,
+    genres: ["Science Fiction"]
+  },
+  {
+    title: "To Kill a Mockingbird",
+    author: "Harper Lee",
+    year: 1960,
+    genres: ["Classic", "Fiction"]
+  },
+  {
+    title: "Brave New World",
+    author: "Aldous Huxley",
+    year: 2006,
+    genres: ["Dystopian", "Science Fiction"]
+  }
+])
+
+------------------------------------------------------------
+Q7)
+
+use libraryDB
+
+db.logs.insertOne({
+  book_id: ObjectId("6988fbe82208644e11d1b5c6"),
+  action: "borrowed"
+})
+
+-----------------------------------------------------------
+Q8)
+
+use libraryDB
+
+db.books.updateOne(
+  { title: "Future" },
+  { $set: { year: 2022 } }
+)
+
+------------------------------------------------------------
+Q9)
+
+use libraryDB
+
+db.books.findOne({ title: "Brave New World" })
+
+----------------------------------------------------------
+Q10)
+
+use libraryDB
+
+db.books.find({
+  year: { $gte: 1990, $lte: 2010 }
+})
+
+-----------------------------------------------------------
+Q11)
+
+use libraryDB
+
+db.books.find({
+  genres: "Science Fiction"
+})
+
+-------------------------------------------------------------
+Q12)
+
+use libraryDB
+
+db.books.find()
+  .sort({ year: -1 })
+  .skip(2)
+  .limit(3)
+
+-------------------------------------------------------------
+Q13)
+
+use libraryDB
+
+db.books.find({
+  year: { $type: "int" }
+})
+
+
+--------------------------------------------------------------
+Q14)
+
+use libraryDB
+
+db.books.find({
+  genres: { $nin: ["Horror", "Science Fiction"] }
+})
+
+--------------------------------------------------------
+Q15)
+
+use libraryDB
+
+db.books.deleteMany({
+  year: { $lt: 2000 }
+})
+
+------------------------------------------------------------
+Q16)
+
+use libraryDB
+
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $sort: { year: -1 } }
+])
+
+--------------------------------------------------------------
+Q17)
+
+use libraryDB
+
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  {
+    $project: {
+      _id: 0,
+      title: 1,
+      author: 1,
+      year: 1
+    }
+  }
+]);
+
+-------------------------------------------------------------
+Q18)
+
+use libraryDB
+
+db.books.aggregate([
+  { $unwind: "$genres" },
+  {
+    $project: {
+      _id: 0,
+      title: 1,
+      genres: 1
+    }
+  }
+]);
+
+------------------------------------------------------------
+Q19)
+
+db.books.find();
+
+db.logs.insertMany([
+  {
+    action: "borrowed",
+    book_id: ObjectId("698900f505c4e8145f55a2d7")
+  },
+  {
+    action: "returned",
+    book_id: ObjectId("6989012b08e95e8d11628ca2")
+  }
+]);
+
+
+use libraryDB
+
+db.logs.aggregate([
+  {
+    $lookup: {
+      from: "books",
+      localField: "book_id",
+      foreignField: "_id",
+      as: "book_details"
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      action: 1,
+      book_details: {
+        title: 1,
+        author: 1,
+        year: 1
+      }
+    }
+  }
+]);
